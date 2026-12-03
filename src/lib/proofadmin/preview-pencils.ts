@@ -1,4 +1,4 @@
-import {parseSpacingProbe,type SpacingProbe,type SpacingMetrics} from '../lib/preview-spacing';
+import {parseSpacingProbe,type SpacingProbe,type SpacingMetrics} from './preview-spacing';
 // Only mounted by authenticated draft preview shells. Public renderers never call this.
 type PreviewElement={id:string;type?:string;text?:string;textStyle?:'body'|'eyebrow'|'heading'|'hero_heading';action?:{label:string};items?:{id:string;title:string;body:string;grid?:Layout}[]};
 type Layout={rows:{id:string;columns:{id:string;elements:PreviewElement[]}[]}[]};
