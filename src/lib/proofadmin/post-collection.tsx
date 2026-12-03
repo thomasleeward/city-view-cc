@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import type { PostElementOptions, PublicPost } from '../../../../../../../tmp/proof-posts-clients/city-view-cc/src/lib/proofadmin/post-elements';
+import type { PostElementOptions, PublicPost } from './post-elements';
 import './post-collection.css';
 
 const date = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
