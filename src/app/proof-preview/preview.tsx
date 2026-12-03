@@ -1,4 +1,5 @@
 "use client";
+import {SiteBrandProvider} from '@/lib/proofadmin/site-chrome-logos';
 import {mountPreviewPencils} from '@/lib/proofadmin/preview-pencils';
 import {useEffect,useRef,useState} from 'react';
 import {Website} from '@/lib/proofadmin/renderer';
@@ -20,5 +21,5 @@ export default function Preview({siteId,id,configuration,sermons}:{siteId:string
   for(const origin of origins)window.parent.postMessage({type:'proofadmin-preview-focus',protocol:1,siteId,id,target,bounds,action},origin);
  });},[payload,id,siteId]);
  if(!payload)return <main className="p-10">Open this preview from Proof Admin.</main>;
- return <div onClickCapture={event=>{if(payload.readOnly)return;const target=event.target as HTMLElement;const item=target.closest<HTMLElement>('[data-proof-item]');if(!target.closest('[data-proof-element],[data-proof-column],[data-proof-row]')&&item?.dataset.proofItem)select.current?.(item.dataset.proofItem);if(target.closest('a'))event.preventDefault();}}><style>{'[data-proof-selected="true"]{outline:3px solid #EFAF65;outline-offset:-3px}'}</style><Website sermons={sermons} documents={[{id,content:payload.content},...(payload.related??[])]} content={payload.content} configuration={payload.configuration??configuration}/></div>;
+ return <SiteBrandProvider logos={(payload.configuration??configuration)?.brandLogos} name={(payload.configuration??configuration)?.settings.church_name}><div onClickCapture={event=>{if(payload.readOnly)return;const target=event.target as HTMLElement;const item=target.closest<HTMLElement>('[data-proof-item]');if(!target.closest('[data-proof-element],[data-proof-column],[data-proof-row]')&&item?.dataset.proofItem)select.current?.(item.dataset.proofItem);if(target.closest('a'))event.preventDefault();}}><style>{'[data-proof-selected="true"]{outline:3px solid #EFAF65;outline-offset:-3px}'}</style><Website sermons={sermons} documents={[{id,content:payload.content},...(payload.related??[])]} content={payload.content} configuration={payload.configuration??configuration}/></div></SiteBrandProvider>;
 }

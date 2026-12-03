@@ -1,0 +1,4 @@
+.proof-footer-logo-row{display:flex;width:100%;max-width:var(--proof-footer-content-width,1280px);padding:16px max(24px,var(--proof-footer-inset,0px));margin-inline:auto;box-sizing:border-box;grid-column:1/-1}
+.proof-footer-logo-row[data-alignment="center"]{justify-content:center}
+.proof-footer-logo-row[data-alignment="right"]{justify-content:flex-end}
+.proof-footer-logo-row img{display:block;max-width:min(180px,70vw);max-height:68px;width:auto;height:auto;object-fit:contain}

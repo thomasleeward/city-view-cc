@@ -1,4 +1,5 @@
-import {sharingMetadata} from '@/lib/proofadmin/sharing-server';
+import {SiteBrandProvider} from '@/lib/proofadmin/site-chrome-logos';
+import {sharingMetadata,publishedBrand} from '@/lib/proofadmin/sharing-server';
 import type { Metadata } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
@@ -39,14 +40,14 @@ const defaultMetadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
     <html lang="en" className={`${inter.variable} ${playfair.variable}`}>
-      <body>{children}</body>
+      <body><SiteBrandProvider {...await publishedBrand()}>{children}</SiteBrandProvider></body>
     </html>
   );
 }
