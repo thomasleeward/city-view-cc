@@ -1,3 +1,4 @@
+import {allPostsSchema,recentPostsSchema,rowHasPostElement} from './post-elements';
 import {timedRedirectSchema} from './timed-redirect';
 import {sectionBackgroundSchema} from './section-background';
 import {walkLayoutElements} from './layout-traversal';
@@ -145,6 +146,7 @@ export const accordionItemSchema = z.object({
 }).strict();
 export const layoutElementSchema = z.discriminatedUnion("type", [
  ...answerElementSchemas,
+ allPostsSchema.extend({id}),recentPostsSchema.extend({id}),
   z.object({id,type:z.enum(sermonElementTypes)}).strict(),
   z.object({id,type:z.literal('featured_events'),tagFilter:eventTagFilterSchema.optional(),count:z.number().int().min(1).max(12).optional(),order:z.enum(['soonest','latest']).optional(),emptyMessage:z.string().max(500).optional(),viewAllAction:actionSchema.refine(action=>action.kind==='screen'||/^\/(?:[a-zA-Z0-9_-]+\/?)*$/.test(action.value),'Choose a same-site page or Screen.').optional()}).strict(),
   z.object({id,type:z.literal('all_events'),tagFilter:eventTagFilterSchema.optional(),pageSize:z.number().int().min(1).max(24).optional(),order:z.enum(['soonest','latest']).optional(),emptyMessage:z.string().max(500).optional()}).strict(),
@@ -160,6 +162,7 @@ export const layoutSchema = z.object({
 }).strict().superRefine((layout,ctx)=>{
   for(const [index,row] of layout.rows.entries())if(row.columns.length!==1&&rowHasSermonElement(row))ctx.addIssue({code:'custom',path:['rows',index,'columns'],message:'Sermon elements require a single-column row.'});
   for(const [index,row] of layout.rows.entries())if(row.columns.length!==1&&rowHasEventElement(row))ctx.addIssue({code:'custom',path:['rows',index,'columns'],message:'Event collections require a single-column row.'});
+  for(const [index,row] of layout.rows.entries())if(row.columns.length!==1&&rowHasPostElement(row))ctx.addIssue({code:'custom',path:['rows',index,'columns'],message:'Post collections require a single-column row.'});
   const ids:string[]=[];let answerLeaves=0;
   for(const row of layout.rows){ids.push(row.id);for(const column of row.columns){ids.push(column.id);for(const element of column.elements){ids.push(element.id);if(element.type==='accordion')for(const item of element.items){ids.push(item.id);if(item.grid)for(const answerRow of item.grid.rows){ids.push(answerRow.id);for(const answerColumn of answerRow.columns){ids.push(answerColumn.id);for(const leaf of answerColumn.elements){ids.push(leaf.id);answerLeaves++;}}}}}}}
   if(answerLeaves>120)ctx.addIssue({code:'custom',message:'Accordion answers may contain at most 120 elements across this layout.'});
