@@ -1,3 +1,4 @@
+import {FooterLogoArtwork} from '@/lib/proofadmin/site-chrome-logos';
 import type {SiteConfiguration} from '@/lib/proofadmin/site-configuration';
 import {adaptConfiguration} from '@/lib/proofadmin/native-sections';
 import Image from "next/image";
@@ -7,10 +8,10 @@ import { siteConfig as defaultConfig } from "@/lib/config";
 export function Footer({configuration}:{configuration?:SiteConfiguration}) {
   const siteConfig=configuration?adaptConfiguration(configuration):defaultConfig;
   return (
-    <footer className="bg-ink text-white">
+    <footer className="bg-ink text-white"><FooterLogoArtwork position="above"/>
       <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 md:grid-cols-[1.2fr_0.8fr_0.8fr]">
         <div>
-          <Link href="/" className="relative block h-16 w-64 max-w-full">
+          <FooterLogoArtwork><Link href="/" className="relative block h-16 w-64 max-w-full">
             <Image
               src="/cityviewlogo.png"
               alt={siteConfig.name}
@@ -18,7 +19,7 @@ export function Footer({configuration}:{configuration?:SiteConfiguration}) {
               sizes="256px"
               className="object-contain object-left brightness-0 invert"
             />
-          </Link>
+          </Link></FooterLogoArtwork>
           <p className="mt-4 max-w-md text-white/70">
             {configuration?.settings.footer_tagline??'Discover your purpose. Live on mission. We would love to meet you this Sunday in Santee.'}
           </p>
@@ -62,6 +63,6 @@ export function Footer({configuration}:{configuration?:SiteConfiguration}) {
       <div className="border-t border-white/10 px-5 py-5 text-center text-sm text-white/50">
         (c) {new Date().getFullYear()} City View Community Church
       </div>
-    </footer>
+    <FooterLogoArtwork position="below"/></footer>
   );
 }

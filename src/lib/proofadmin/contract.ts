@@ -132,8 +132,10 @@ const rowSpacingValues={above:spacingPixel,below:spacingPixel,gap:spacingPixel,i
 const columnPaddingValues={top:spacingPixel,right:spacingPixel,bottom:spacingPixel,left:spacingPixel};
 export const rowSpacingSchema=z.object({...rowSpacingValues,mobile:z.object(rowSpacingValues).strict().optional()}).strict();
 export const columnPaddingSchema=z.object({...columnPaddingValues,mobile:z.object(columnPaddingValues).strict().optional(),alignToSectionEdge:z.boolean().optional(),mobileAlignToSectionEdge:z.boolean().optional()}).strict();
+export const customColumnWidthsSchema = z.array(z.number().int().min(8).max(92)).min(2).max(6)
+  .refine(widths => widths.reduce((total, width) => total + width, 0) === 100, 'Column widths must total 100%.');
 export const accordionAnswerLayoutSchema=z.object({
- rows:z.array(z.object({id,columnWidths:z.enum(['50-50','40-60','60-40','33-67','67-33']).optional(),verticalAlign:z.enum(['top','center','bottom']).optional(),spacing:rowSpacingSchema.optional(),columns:z.array(z.object({id,padding:columnPaddingSchema.optional(),elements:z.array(accordionAnswerElementSchema).max(10)}).strict()).min(1).max(4)}).strict()).min(1).max(4),
+ rows:z.array(z.object({id,columnWidths:z.enum(['50-50','40-60','60-40','33-67','67-33']).optional(),customColumnWidths:customColumnWidthsSchema.optional(),verticalAlign:z.enum(['top','center','bottom']).optional(),spacing:rowSpacingSchema.optional(),columns:z.array(z.object({id,padding:columnPaddingSchema.optional(),elements:z.array(accordionAnswerElementSchema).max(10)}).strict()).min(1).max(4)}).strict()).min(1).max(4),
  gap:z.number().int().min(0).max(80).default(24),padding:z.number().int().min(0).max(160).default(0),paddingX:z.number().int().min(0).max(160).optional(),paddingY:z.number().int().min(0).max(160).optional(),fullWidth:z.boolean().default(false),
 }).strict();
 export type AccordionAnswerLayout=z.infer<typeof accordionAnswerLayoutSchema>;
@@ -149,7 +151,7 @@ export const layoutElementSchema = z.discriminatedUnion("type", [
  z.object({id,type:z.literal('accordion'),labelStyle:z.enum(['default','heading']).optional(),items:z.array(accordionItemSchema).min(1).max(20),allowMultiple:z.boolean().default(false),openFirst:z.boolean().default(false)}).strict(),
 ]);
 export const layoutSchema = z.object({
-  rows:z.array(z.object({id,columnWidths:z.enum(['50-50','40-60','60-40','33-67','67-33']).optional(),verticalAlign:z.enum(['top','center','bottom']).optional(),spacing:rowSpacingSchema.optional(), columns:z.array(z.object({id,padding:columnPaddingSchema.optional(), elements:z.array(layoutElementSchema).max(20)}).strict()).min(1).max(6)}).strict()).min(1).max(20),
+  rows:z.array(z.object({id,columnWidths:z.enum(['50-50','40-60','60-40','33-67','67-33']).optional(),customColumnWidths:customColumnWidthsSchema.optional(),verticalAlign:z.enum(['top','center','bottom']).optional(),spacing:rowSpacingSchema.optional(), columns:z.array(z.object({id,padding:columnPaddingSchema.optional(), elements:z.array(layoutElementSchema).max(20)}).strict()).min(1).max(6)}).strict()).min(1).max(20),
   gap:z.number().int().min(0).max(80).default(24),
   padding:z.number().int().min(0).max(160).default(48),
   paddingX:z.number().int().min(0).max(160).optional(),
@@ -253,12 +255,22 @@ export const pageGroupSchema = z.object({
 });
 export type PageGroup = z.infer<typeof pageGroupSchema>;
 export const sharingSchema = z.object({title:z.string().max(160).optional(),description:z.string().max(500).optional(),image:imageUrl.optional(),imageAlt:z.string().max(300).optional()}).strict();
+export const searchDescriptionSchema = z.object({
+  title: z.string().max(160).optional(),
+  description: z.string().max(500).optional(),
+}).strict();
+export const pageSeoSchema = searchDescriptionSchema.extend({
+  hideFromSearch: z.boolean().optional(),
+  canonicalPath: z.string().max(500).regex(/^\/(?:[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*)?\/?$/, 'Use a site path such as /visit.').refine(path => !path.startsWith('//')).optional(),
+});
+export type PageSeo = z.infer<typeof pageSeoSchema>;
 export const contentSchema = z
   .discriminatedUnion("kind", [
     z.object({
       ...common,
       kind: z.literal("page"),
       sharing: sharingSchema.optional(),
+      seo: pageSeoSchema.optional(),
       timedRedirect:timedRedirectSchema.optional(),
       blogPost: z.object({author:z.string().trim().max(160),categories:z.array(z.string().trim().min(1).max(80)).max(12),date:z.iso.date(),excerpt:z.string().max(600),image:imageUrl, imageAlt:z.string().max(300),body:text}).strict().optional(),
       linkPage: z.object({logo: imageUrl.default(""),logoAlt:z.string().max(200).default("")}).optional(),

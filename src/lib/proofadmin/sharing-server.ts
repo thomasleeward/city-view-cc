@@ -5,7 +5,8 @@ import {connection} from 'next/server';
 import {createClient} from '@supabase/supabase-js';
 import {resolveSharing} from './sharing-metadata';
 const SITE_ID='10000000-0000-4000-8000-000000000003';
-const origin=process.env.NEXT_PUBLIC_SITE_URL||'https://www.cityviewcc.com';
+import {websiteSitemap} from './site-sitemap';
+export const origin=process.env.NEXT_PUBLIC_SITE_URL||'https://www.cityviewcc.com';
 const publishedSharing=cache(async()=>{
  await connection();
  const key=process.env.PROOFADMIN_PUBLISHABLE_KEY;
@@ -19,3 +20,7 @@ export async function sharingMetadata(path?:string,fallback:Metadata={}):Promise
  const data=await publishedSharing();
  return resolveSharing(data,path,fallback,origin,'City View Community Church','');
 }
+
+export async function publishedWebsiteSitemap(staticPaths:string[] = []) {const data=await publishedSharing();return websiteSitemap(origin,data?.documents??[],staticPaths,data?.configuration?.blog?.enabled);}
+
+export async function publishedBrand(){const {configuration}=(await publishedSharing())??{};return {logos:configuration?.brandLogos,name:configuration?.settings?.church_name};}

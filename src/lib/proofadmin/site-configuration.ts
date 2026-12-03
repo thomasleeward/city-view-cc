@@ -1,4 +1,5 @@
-import {sharingSchema,imageUrl} from './contract';
+import {brandLogosSchema} from './site-brand';
+import {sharingSchema,imageUrl,searchDescriptionSchema} from './contract';
 import {googleFonts} from './typography';
 import {z} from 'zod';
 import {announcementsSchema,validateAnnouncementPublish} from './announcements-schema';
@@ -14,6 +15,8 @@ export const configurationSchema=z.object({
  sermonSource:z.object({channelId:z.string().regex(/^\d{1,20}$/),channelName:z.string().min(1).max(200)}).strict().optional(),
  favicon:imageUrl.optional(),
  sharing:sharingSchema.optional(),
+ searchMetadata:searchDescriptionSchema.optional(),
+ brandLogos:brandLogosSchema.optional(),
  blog:z.object({enabled:z.boolean(),featureLatest:z.boolean()}).strict().optional(),
  typography:z.object({heading:z.union([z.enum(googleFonts),z.literal('')]).optional(),body:z.union([z.enum(googleFonts),z.literal('')]).optional()}).strict().optional(),
  announcements:announcementsSchema.optional(),

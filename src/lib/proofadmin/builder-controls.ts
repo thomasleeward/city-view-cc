@@ -1,8 +1,12 @@
 import type {Content,SectionLayout} from './contract';
 export const columnWidthLabels={'50-50':'50 / 50','40-60':'40 / 60','60-40':'60 / 40','33-67':'33 / 67','67-33':'67 / 33'} as const;
-export function rowPresentation(row:SectionLayout['rows'][number]){
- const ratio=row.columns.length===2&&row.columnWidths?row.columnWidths.split('-').map(Number):undefined;
- return {'--proof-column-widths':ratio?ratio.map(value=>`minmax(0,${value}fr)`).join(' '):undefined};
+export function activeColumnWidths(row: SectionLayout['rows'][number]) {
+  if (row.customColumnWidths?.length === row.columns.length) return row.customColumnWidths;
+  return row.columns.length === 2 && row.columnWidths ? row.columnWidths.split('-').map(Number) : undefined;
+}
+export function rowPresentation(row: SectionLayout['rows'][number]) {
+  const widths = activeColumnWidths(row);
+  return {'--proof-column-widths': widths?.map(value => `minmax(0,${value}fr)`).join(' ')};
 }
 export function columnPresentation(row:SectionLayout['rows'][number]){
  return row.verticalAlign?{justifyContent:row.verticalAlign==='top'?'flex-start':row.verticalAlign==='bottom'?'flex-end':'center',paddingBlock:0}:{};

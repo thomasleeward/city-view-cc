@@ -1,4 +1,5 @@
 "use client";
+import {HeaderLogoArtwork} from '@/lib/proofadmin/site-chrome-logos';
 
 import type {SiteConfiguration} from "@/lib/proofadmin/site-configuration";
 import Image from "next/image";
@@ -24,14 +25,14 @@ export function Header({configuration}:{configuration?:SiteConfiguration}) {
     <header className="sticky top-0 z-50 border-b border-ink/10 bg-cream/90 backdrop-blur">
       <div className="mx-auto flex h-24 max-w-6xl items-center justify-between px-5">
         <Link href="/" className="relative block h-16 w-56 sm:w-72">
-          <Image
+          <HeaderLogoArtwork><Image
             src="/cityviewlogo.png"
             alt="City View Community Church"
             fill
             priority
             sizes="(min-width: 640px) 288px, 224px"
             className="object-contain object-left"
-          />
+          /></HeaderLogoArtwork>
         </Link>
 
         <nav className="hidden items-center gap-7 md:flex">
