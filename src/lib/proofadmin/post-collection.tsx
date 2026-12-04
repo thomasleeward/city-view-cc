@@ -14,6 +14,7 @@ function Card({ post }: { post: PublicPost }) {
       <div><strong>{post.author}</strong><time dateTime={post.postedAt}>{date.format(new Date(post.postedAt))}</time></div>
     </header>
     <p>{post.body}</p>
+    {post.photo && <img className="proof-post-photo" src={post.photo.src} alt={post.photo.alt} loading="lazy" decoding="async" />}
     {post.tags.length > 0 && <ul className="proof-post-tags" aria-label="Tags">
       {post.tags.map(tag => <li key={tag}>{tag}</li>)}
     </ul>}
@@ -22,6 +23,7 @@ function Card({ post }: { post: PublicPost }) {
 
 export function PostCollection({ element, site, api }: { element: PostElementOptions; site: string; api?: string }) {
   const { author, tag } = element;
+  const teamId = element.type === 'all_posts' ? element.teamId : undefined;
   const count = element.type === 'recent_posts' ? element.count ?? 3 : undefined;
   const horizontal = element.type === 'recent_posts' && element.display === 'scroll';
   const auto = horizontal && element.autoScroll === true;
@@ -31,7 +33,7 @@ export function PostCollection({ element, site, api }: { element: PostElementOpt
   const [reduced, setReduced] = useState(true);
   const row = useRef<HTMLDivElement>(null);
   const firstRepeat = useRef<HTMLDivElement>(null);
-  const key = JSON.stringify([endpoint, author, tag, count]);
+  const key = JSON.stringify([endpoint, author, tag, count, teamId]);
   const result = entries?.key === key ? entries : null;
   const posts = result?.posts ?? [];
   const loop = auto && !reduced && posts.length > 1;
@@ -41,6 +43,7 @@ export function PostCollection({ element, site, api }: { element: PostElementOpt
     const url = new URL(endpoint, window.location.origin);
     if (author) url.searchParams.set('author', author);
     if (tag) url.searchParams.set('tag', tag);
+    if (teamId) url.searchParams.set('team', teamId);
     if (count) url.searchParams.set('count', String(count));
     async function load() {
       const list = new Map<string, PublicPost>();
@@ -64,7 +67,7 @@ export function PostCollection({ element, site, api }: { element: PostElementOpt
     }
     void load();
     return () => controller.abort();
-  }, [endpoint, author, tag, count, key]);
+  }, [endpoint, author, tag, count, key, teamId]);
 
   useEffect(() => {
     if (!auto) return;
