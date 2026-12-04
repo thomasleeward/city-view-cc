@@ -7,7 +7,7 @@ export const POST_TAG_LIMIT = 10;
 export const postAuthorSchema = z.string().trim().min(1).max(80);
 export const postTagSchema = z.string().trim().min(1).max(40);
 const filter = { author: postAuthorSchema.optional(), tag: postTagSchema.optional() };
-export const allPostsSchema = z.object({ type: z.literal('all_posts'), ...filter }).strict();
+export const allPostsSchema = z.object({ type: z.literal('all_posts'), teamId: z.uuid().optional(), ...filter }).strict();
 export const recentPostsSchema = z.object({
   type: z.literal('recent_posts'), ...filter,
   count: z.number().int().min(1).max(6).optional(),
@@ -29,5 +29,6 @@ export function rowHasPostElement(row: { columns: { elements: { type: string }[]
   return row.columns.some(column => column.elements.some(element => isPostElement(element.type)));
 }
 
-export type PublicPost = { id: string; author: string; body: string; tags: string[]; postedAt: string };
+export type PostPhoto = { src: string; alt: string };
+export type PublicPost = { id: string; author: string; body: string; tags: string[]; postedAt: string; photo?: PostPhoto };
 export type PostChoices = { authors: string[]; tags: string[] };
