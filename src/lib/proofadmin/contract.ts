@@ -1,3 +1,4 @@
+import {groupsElementSchema} from './group-elements';
 import {allPostsSchema,recentPostsSchema,rowHasPostElement} from './post-elements';
 import {timedRedirectSchema} from './timed-redirect';
 import {sectionBackgroundSchema} from './section-background';
@@ -146,7 +147,7 @@ export const accordionItemSchema = z.object({
 }).strict();
 export const layoutElementSchema = z.discriminatedUnion("type", [
  ...answerElementSchemas,
- allPostsSchema.extend({id}),recentPostsSchema.extend({id}),
+ allPostsSchema.extend({id}),recentPostsSchema.extend({id}), groupsElementSchema.extend({id}),
   z.object({id,type:z.enum(sermonElementTypes)}).strict(),
   z.object({id,type:z.literal('featured_events'),tagFilter:eventTagFilterSchema.optional(),count:z.number().int().min(1).max(12).optional(),order:z.enum(['soonest','latest']).optional(),emptyMessage:z.string().max(500).optional(),viewAllAction:actionSchema.refine(action=>action.kind==='screen'||/^\/(?:[a-zA-Z0-9_-]+\/?)*$/.test(action.value),'Choose a same-site page or Screen.').optional()}).strict(),
   z.object({id,type:z.literal('all_events'),tagFilter:eventTagFilterSchema.optional(),pageSize:z.number().int().min(1).max(24).optional(),order:z.enum(['soonest','latest']).optional(),emptyMessage:z.string().max(500).optional()}).strict(),
