@@ -188,7 +188,7 @@ export function mountPreviewPencils(
   });
   type InlineDescriptor={node:HTMLElement;target:PreviewTarget;field:'text'|'label'|'title'|'body'|'eyebrow'|'description';value:string;buttonIndex?:number;semantic?:boolean;textStyle?:'body'|'eyebrow'|'heading'|'hero_heading'};
   type InlineController={start:(descriptor:InlineDescriptor,event?:MouseEvent)=>void;finish:()=>void;contains:(node:Element)=>boolean;activeNode:()=>HTMLElement|undefined;destroy:()=>void};
-  let inline:InlineController|null=null,disposed=false,inlineEnabled=false,accordionEnabled=false,answerLayoutsEnabled=false,mapEnabled=false,featuredEventsEnabled=false,allEventsEnabled=false,postCollectionsEnabled=false,textStylesEnabled=false;
+  let inline:InlineController|null=null,disposed=false,inlineEnabled=false,accordionEnabled=false,answerLayoutsEnabled=false,mapEnabled=false,featuredEventsEnabled=false,allEventsEnabled=false,postCollectionsEnabled=false,groupCollectionsEnabled=false,textStylesEnabled=false;
   let brandColors:unknown=[];
   let pendingText:InlineDescriptor|null=null;
   const loading=document.createElement('div');loading.setAttribute('role','status');Object.assign(loading.style,{position:'absolute',display:'none',pointerEvents:'none',background:'#fff',color:'#174b79',padding:'6px 10px',border:'1px solid #a7c4e4',borderRadius:'8px',font:'12px system-ui,sans-serif'});layer.append(loading);
@@ -279,11 +279,11 @@ export function mountPreviewPencils(
     menu = document.createElement('div'); menu.setAttribute('role', 'toolbar'); menu.setAttribute('aria-label', 'Add element');
     Object.assign(menu.style, { position: 'absolute', pointerEvents: 'auto', display: 'flex', flexWrap: 'wrap', gap: '4px', padding: '8px', maxWidth: 'calc(100vw - 16px)', borderRadius: '10px', background: '#fff', border: '1px solid #d2ddeb', boxShadow: '0 6px 24px #0003' });
     if(request.accordion&&!answerLayoutsEnabled)return;
-    const types=request.accordion?['text','image','button','video','card_group',...(mapEnabled?['map']:[])]:['text','image','button','video','card_group',...(accordionEnabled?['accordion']:[]),...(mapEnabled?['map']:[]),...(featuredEventsEnabled?['featured_events']:[]),...(allEventsEnabled?['all_events']:[]),...(postCollectionsEnabled?['all_posts','recent_posts']:[]),'recent_sermons','recent_series','all_sermons','all_series'];
+    const types=request.accordion?['text','image','button','video','card_group',...(mapEnabled?['map']:[])]:['text','image','button','video','card_group',...(accordionEnabled?['accordion']:[]),...(mapEnabled?['map']:[]),...(featuredEventsEnabled?['featured_events']:[]),...(allEventsEnabled?['all_events']:[]),...(postCollectionsEnabled?['all_posts','recent_posts']:[]),...(groupCollectionsEnabled?['groups_feed']:[]),'recent_sermons','recent_series','all_sermons','all_series'];
     for (const type of types) {
       const option = document.createElement('button'); option.type = 'button';
       const sermonLabels:Record<string,string>={all_posts:'All Posts',recent_posts:'Recent Posts',featured_events:'Featured Events',all_events:'All Events',recent_sermons:'Most Recent Sermons',recent_series:'Most Recent Series',all_sermons:'All Sermons',all_series:'All Series'};
-      const label = sermonLabels[type]??(type === 'card_group' ? 'Cards' : type[0].toUpperCase() + type.slice(1));
+      const label = (type==='groups_feed'?'Groups':sermonLabels[type])??(type === 'card_group' ? 'Cards' : type[0].toUpperCase() + type.slice(1));
       const insertRow=sections.find(section=>section.id===request.sectionId)?.layout?.rows.find(row=>row.id===request.rowId);
       if(sermonLabels[type]&&insertRow?.columns.length!==1){option.disabled=true;option.title='Collections require a single-column row.';}
       option.textContent = label; option.setAttribute('aria-label', `Add ${type === 'card_group' ? 'card section' : label.toLowerCase()}`);
@@ -431,7 +431,7 @@ export function mountPreviewPencils(
     textStylesEnabled=event.data.textSemanticStyles===true;
     accordionEnabled=event.data.accordion===true;answerLayoutsEnabled=event.data.accordionAnswerLayouts===true;
     mapEnabled=event.data.map===true;
-    featuredEventsEnabled=event.data.featuredEvents===true;allEventsEnabled=event.data.allEvents===true;postCollectionsEnabled=event.data.postCollections===true;
+    featuredEventsEnabled=event.data.featuredEvents===true;allEventsEnabled=event.data.allEvents===true;postCollectionsEnabled=event.data.postCollections===true;groupCollectionsEnabled=event.data.groupCollections===true;
     brandColors=event.data.brandColors;
     if (event.data.target === null) { setSelected(null); closeMenu(); return; }
     const target = validTarget(event.data.target);
