@@ -12,6 +12,9 @@ const cardSize = z.object({
 }).strict();
 
 export const cardDimensionsSchema = cardSize.extend({mobile: cardSize.optional()}).strict();
+export const imageAlignmentSchema = z.enum(['left', 'center', 'right']);
+export type ImageAlignment = z.infer<typeof imageAlignmentSchema>;
+
 export const imageDimensionsSchema = z.object({
   width: z.number().int().min(1).max(2400).optional(),
   height: z.number().int().min(1).max(2400).optional(),
@@ -50,13 +53,19 @@ export function hasImageDimensions(size?: ImageDimensions) {
   return size?.width !== undefined || size?.height !== undefined;
 }
 
-export function imageMediaStyle(size?: ImageDimensions): CSSProperties {
-  if (!hasImageDimensions(size)) return {};
+export function imageMediaStyle(size?: ImageDimensions, alignment?: ImageAlignment): CSSProperties {
+  const placement: CSSProperties = alignment ? {
+    display: 'block',
+    marginInlineStart: alignment === 'left' ? 0 : 'auto',
+    marginInlineEnd: alignment === 'right' ? 0 : 'auto',
+  } : {};
+  if (!hasImageDimensions(size)) return placement;
   const {width, height, lockAspectRatio = true} = size!;
   if (width && height && !lockAspectRatio) {
-    return {display: 'block', width, height: 'auto', maxWidth: '100%', aspectRatio: `${width} / ${height}`, objectFit: 'cover'};
+    return {...placement, display: 'block', width, height: 'auto', maxWidth: '100%', aspectRatio: `${width} / ${height}`, objectFit: 'cover'};
   }
   return {
+    ...placement,
     display: 'block',
     width: width ?? 'auto',
     height: width ? 'auto' : height,

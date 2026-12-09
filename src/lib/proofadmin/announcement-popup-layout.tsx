@@ -7,7 +7,7 @@ export type AnnouncementDestination={id:string;content:{kind:string;slug:string}
 export function AnnouncementPopupLayout({layout,documents=[],background,text,preview=false}:{layout:SectionLayout;documents?:AnnouncementDestination[];background:string;text:string;preview?:boolean}){
  return <div className="proof-announcement-layout" style={{display:'flex',flexDirection:'column',gap:layout.gap,paddingBlock:layout.paddingY??layout.padding,paddingInline:layout.paddingX??layout.padding}}>{layout.rows[0].columns[0].elements.map(element=>{
  if(element.type==='text')return <SemanticText key={element.id} element={element}/>;
- if(element.type==='image')return element.image?<img key={element.id} className={element.fill&&!hasImageDimensions(element.dimensions)?'proof-announcement-fill':undefined} src={element.image} alt={element.alt} style={{objectPosition:`${element.focalX}% ${element.focalY}%`,...imageMediaStyle(element.dimensions)}}/>:null;
+ if(element.type==='image')return element.image?<img key={element.id} className={element.fill&&!hasImageDimensions(element.dimensions)?'proof-announcement-fill':undefined} src={element.image} alt={element.alt} style={{objectPosition:`${element.focalX}% ${element.focalY}%`,...imageMediaStyle(element.dimensions, element.alignment)}}/>:null;
  if(element.type==='video')return element.source?<video key={element.id} controls playsInline preload="metadata" src={element.source} aria-label={element.label||'Video'}/>:null;
  if(element.type==='button'){
  const target=element.action.kind==='screen'?documents.find(d=>d.id===element.action.value&&d.content.kind==='screen'):undefined;
