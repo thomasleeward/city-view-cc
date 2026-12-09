@@ -1,4 +1,4 @@
-import {cardBorderSchema, cardDimensionsSchema, imageDimensionsSchema} from './media-presentation';
+import {cardBorderSchema, cardDimensionsSchema, imageAlignmentSchema,imageDimensionsSchema} from './media-presentation';
 import {groupsElementSchema} from './group-elements';
 import {allPostsSchema,recentPostsSchema,rowHasPostElement} from './post-elements';
 import {timedRedirectSchema} from './timed-redirect';
@@ -127,7 +127,7 @@ const answerElementSchemas = [
   z.object({id,type:z.literal("video"),source:videoUrl, label:z.string().max(500).default("")}).strict(),
   z.object({id,type:z.literal("card_group"),groupId:z.string().max(100)}).strict(),
   z.object({id, type:z.literal("text"), text, textStyle:z.enum(["body","eyebrow","heading","hero_heading"]).optional(),mobileFontSize:z.number().int().min(12).max(96).optional()}).strict(),
-  z.object({id, type:z.literal("image"), image:imageUrl, dimensions:imageDimensionsSchema.optional(), alt:z.string().max(500), fill:z.boolean().default(false), focalX:z.number().min(0).max(100).default(50), focalY:z.number().min(0).max(100).default(50)}).strict(),
+  z.object({id, type:z.literal("image"), image:imageUrl, alignment:imageAlignmentSchema.optional(), dimensions:imageDimensionsSchema.optional(), alt:z.string().max(500), fill:z.boolean().default(false), focalX:z.number().min(0).max(100).default(50), focalY:z.number().min(0).max(100).default(50)}).strict(),
   z.object({id, type:z.literal("button"), alignment:z.enum(["left","center","right"]).optional(), action:actionSchema}).strict(),
 ] as const;
 export const accordionAnswerElementSchema=z.discriminatedUnion("type",answerElementSchemas);
