@@ -1,3 +1,5 @@
+import {cardGroupMediaProps, cardMediaStyle} from './media-presentation';
+import './media-presentation.css';
 import {cloneElement,isValidElement,type ReactNode} from 'react';
 import {withSectionBackground} from './section-background-surface';
 import Image from 'next/image';
@@ -18,19 +20,21 @@ export function adaptConfiguration(configuration:SiteConfiguration){
  return {...defaults,name:s.church_name,email:s.email,serviceTimes:s.services,address:{line1:s.address,city:place?.[1]??s.city_state_zip,state:place?.[2]??'',postalCode:place?.[3]??''},social:{...defaults.social,instagram:s.instagram,youtube:s.youtube,facebook:navigation.find(n=>n.location==='footer'&&n.label==='Facebook')?.action_value??defaults.social.facebook},external:{...defaults.external,events:navigation.find(n=>n.label==='Events')?.action_value??defaults.external.events}};
 }
 export function NativeSection({s,groups,configuration}:{s:CmsSection;groups:Record<string,GroupContent>;configuration:SiteConfiguration}){
- const cards=(key:string)=>{const id=s.native?.groups.find(g=>g.key===key)?.id;return (id?groups[id]?.cards??[]:[]).filter(c=>!c.hidden);};
+ const group=(key:string)=>groups[s.native?.groups.find(g=>g.key===key)?.id??''];
+ const cards=(key:string)=>(group(key)?.cards??[]).filter(c=>!c.hidden);
+ const dimensions=(key:string)=>cardGroupMediaProps(group(key)?.cardDimensions);
  const siteConfig=adaptConfiguration(configuration);
  const slides=cards('slideshow').map((c,i)=>({id:c.id,imageUrl:c.image||null,videoUrl:c.video||null,sortOrder:i}));
  const sermonSeries=cards('sermon-series').sort((a,b)=>(b.seriesDates?.start??'').localeCompare(a.seriesDates?.start??'')).map(c=>({id:c.id,name:c.title,dateLabel:c.description,startDate:c.seriesDates?.start??'',endDate:c.seriesDates?.end??null,imageUrl:c.image,youtubePlaylistUrl:c.action.value,isPublished:true}));
  const latestSeries=sermonSeries.slice(0,3),series=sermonSeries,latest=series[0],archiveSeries=series.slice(1);
- const ministryCards=cards('ministries').map(c=>({title:c.title,details:c.details,description:c.description,imageUrl:c.image,href:c.action.value}));
+ const ministryCards=cards('ministries').map(c=>({border:c.border,title:c.title,details:c.details,description:c.description,imageUrl:c.image,href:c.action.value}));
  const team=cards('team');const lead=team[0];
  const leadPastors={name:lead?.title??'',role:lead?.subtitle??'',email:lead?.action.value.replace(/^mailto:/,'')??'',imageUrl:lead?.image??'',bio:lead?.description.split(/\n\s*\n/)??[]};
- const teamMembers=team.slice(1).map(c=>({name:c.title,role:c.subtitle??'',email:c.action.value.replace(/^mailto:/,''),imageUrl:c.image}));
+ const teamMembers=team.slice(1).map(c=>({border:c.border,name:c.title,role:c.subtitle??'',email:c.action.value.replace(/^mailto:/,''),imageUrl:c.image}));
  const beliefStatements=cards('beliefs').map(c=>({title:c.title,preview:c.subtitle??'',statement:c.description}));
  const gospelStatements=cards('gospel').map(c=>({title:c.title,preview:c.subtitle??'',statement:c.description}));
- const discoverPurposeCards=cards('connect-groups').map(c=>({title:c.title,description:c.description,imageUrl:c.image,cta:c.action.label,href:c.action.value}));
- const serveTeams=cards('serve-teams').map(c=>c.title);
+ const discoverPurposeCards=cards('connect-groups').map(c=>({border:c.border,title:c.title,description:c.description,imageUrl:c.image,cta:c.action.label,href:c.action.value}));
+ const serveTeams=cards('serve-teams');
  const connectHref=siteConfig.external.events,prayerHref=siteConfig.external.prayerRequest||`mailto:${siteConfig.email}`;
  switch(s.native?.template){
 case 'city-view-home-0': return nativeBackground((<HomeHero content={{eyebrow:field(s,'eyebrow'),headline:field(s,'headline'),subheadline:field(s,'subheadline'),ctaLabel:field(s,'ctaLabel'),ctaHref:field(s,'ctaHref')}} slides={slides} />),s);
@@ -63,10 +67,12 @@ case 'city-view-home-2': return nativeBackground((<Section
         title={field(s,'field-1')}
         description={field(s,'field-2')}
       >
-        <div className="grid gap-5 md:grid-cols-3">
+        <div className="grid gap-5 md:grid-cols-3" {...dimensions("ministries")}>
           {ministryCards.map((card) => (
             <article
               key={card.title}
+              data-proof-card
+              style={cardMediaStyle(card.border)}
               className="overflow-hidden rounded-lg bg-white shadow-sm"
             >
               <div className="relative aspect-video bg-cream">
@@ -189,9 +195,9 @@ case 'city-view-about-2': return nativeBackground((<Section className="bg-white"
             </div>
           </div>
         </article>
-        <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" {...dimensions("team")}>
           {teamMembers.map((person) => (
-            <article key={person.name} className="rounded-lg bg-cream p-4">
+            <article key={person.name} data-proof-card style={cardMediaStyle(person.border)} className="rounded-lg bg-cream p-4">
               <div className="relative aspect-square overflow-hidden rounded-md">
                 {person.imageUrl ? (
                   <Image
@@ -235,9 +241,9 @@ case 'city-view-get-connected-0': return nativeBackground((<PageHero
         description={field(s,'field-2')}
       />),s);
 case 'city-view-get-connected-1': return nativeBackground((<Section className="bg-white" title={field(s,'field-0')} eyebrow={field(s,'field-1')}>
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid gap-6 md:grid-cols-2" {...dimensions("connect-groups")}>
           {discoverPurposeCards.map((card) => (
-            <article key={card.title} className="rounded-lg bg-cream p-5">
+            <article key={card.title} data-proof-card style={cardMediaStyle(card.border)} className="rounded-lg bg-cream p-5">
               <div className="relative aspect-video overflow-hidden rounded-md bg-cream">
                 <Image
                   src={card.imageUrl}
@@ -297,10 +303,10 @@ case 'city-view-get-connected-3': return nativeBackground((<Section className="b
           <h2 className="font-display text-3xl font-bold text-white sm:text-5xl">
             <RichInline text={field(s,'field-1')}/></h2>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" {...dimensions("serve-teams")}>
           {serveTeams.map((team) => (
-            <div key={team} className="rounded-lg bg-white/10 p-4 font-semibold">
-              {team}
+            <div key={team.id} data-proof-card style={cardMediaStyle(team.border)} className="rounded-lg bg-white/10 p-4 font-semibold">
+              <RichInline text={team.title}/>
             </div>
           ))}
         </div>

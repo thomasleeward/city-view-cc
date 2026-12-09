@@ -1,0 +1,79 @@
+[data-proof-card-sizing] {
+  --proof-card-active-width: var(--proof-card-width);
+  --proof-card-active-height: var(--proof-card-height);
+}
+
+[data-proof-card-sizing][data-proof-card-width]:not([data-proof-card-carousel]) {
+  grid-template-columns: repeat(auto-fit, min(100%, var(--proof-card-active-width)));
+}
+[data-proof-card-sizing][data-proof-card-width] > [data-proof-card] {
+  box-sizing: border-box;
+  width: min(100%, var(--proof-card-active-width));
+  max-width: 100%;
+}
+[data-proof-card-sizing][data-proof-card-width][data-proof-card-carousel] > [data-proof-card] {
+  flex-basis: min(92%, var(--proof-card-active-width));
+}
+[data-proof-card-sizing][data-proof-card-width][data-proof-card-carousel] {
+  grid-auto-columns: min(100%, var(--proof-card-active-width));
+}
+[data-proof-card-sizing][data-proof-card-height] > [data-proof-card] {
+  box-sizing: border-box;
+  height: auto;
+  aspect-ratio: auto;
+  min-height: var(--proof-card-active-height);
+}
+
+[data-proof-card-sizing][data-proof-card-height] > [data-proof-card]:has(> [data-proof-card-copy]) {
+  display: grid;
+  align-content: end;
+}
+[data-proof-card-sizing][data-proof-card-height] > [data-proof-card] > [data-proof-card-copy] {
+  position: relative;
+  inset: auto;
+}
+
+@media (max-width: 767px) {
+  [data-proof-card-sizing] {
+    --proof-card-active-width: var(--proof-card-mobile-width, var(--proof-card-width));
+    --proof-card-active-height: var(--proof-card-mobile-height, var(--proof-card-height));
+  }
+
+  [data-proof-card-sizing][data-proof-card-mobile-width]:not([data-proof-card-carousel]) {
+    grid-template-columns: repeat(auto-fit, min(100%, var(--proof-card-active-width)));
+  }
+  [data-proof-card-sizing][data-proof-card-mobile-width] > [data-proof-card] {
+    box-sizing: border-box;
+    width: min(100%, var(--proof-card-active-width));
+    max-width: 100%;
+  }
+  [data-proof-card-sizing][data-proof-card-mobile-width][data-proof-card-carousel] > [data-proof-card] {
+    flex-basis: min(92%, var(--proof-card-active-width));
+  }
+  [data-proof-card-sizing][data-proof-card-mobile-width][data-proof-card-carousel] {
+    grid-auto-columns: min(100%, var(--proof-card-active-width));
+  }
+  [data-proof-card-sizing][data-proof-card-mobile-height] > [data-proof-card] {
+    box-sizing: border-box;
+    height: auto;
+    aspect-ratio: auto;
+    min-height: var(--proof-card-active-height);
+  }
+  [data-proof-card-sizing][data-proof-card-mobile-height] > [data-proof-card]:has(> [data-proof-card-copy]) {
+    display: grid;
+    align-content: end;
+  }
+  [data-proof-card-sizing][data-proof-card-mobile-height] > [data-proof-card] > [data-proof-card-copy] {
+    position: relative;
+    inset: auto;
+  }
+}
+
+[data-proof-card-height] > [data-proof-card] > [data-proof-card-body] {
+  min-height: inherit;
+}
+@media (max-width: 767px) {
+  [data-proof-card-mobile-height] > [data-proof-card] > [data-proof-card-body] {
+    min-height: inherit;
+  }
+}
