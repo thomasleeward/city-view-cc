@@ -1,3 +1,4 @@
+import {cardBorderSchema, cardDimensionsSchema, imageDimensionsSchema} from './media-presentation';
 import {groupsElementSchema} from './group-elements';
 import {allPostsSchema,recentPostsSchema,rowHasPostElement} from './post-elements';
 import {timedRedirectSchema} from './timed-redirect';
@@ -82,6 +83,7 @@ export const actionSchema = z
       });
   });
 export const cardSchema = z.object({
+  border: cardBorderSchema.optional(),
   id,
   title: text,
   description: text,
@@ -125,7 +127,7 @@ const answerElementSchemas = [
   z.object({id,type:z.literal("video"),source:videoUrl, label:z.string().max(500).default("")}).strict(),
   z.object({id,type:z.literal("card_group"),groupId:z.string().max(100)}).strict(),
   z.object({id, type:z.literal("text"), text, textStyle:z.enum(["body","eyebrow","heading","hero_heading"]).optional(),mobileFontSize:z.number().int().min(12).max(96).optional()}).strict(),
-  z.object({id, type:z.literal("image"), image:imageUrl, alt:z.string().max(500), fill:z.boolean().default(false), focalX:z.number().min(0).max(100).default(50), focalY:z.number().min(0).max(100).default(50)}).strict(),
+  z.object({id, type:z.literal("image"), image:imageUrl, dimensions:imageDimensionsSchema.optional(), alt:z.string().max(500), fill:z.boolean().default(false), focalX:z.number().min(0).max(100).default(50), focalY:z.number().min(0).max(100).default(50)}).strict(),
   z.object({id, type:z.literal("button"), alignment:z.enum(["left","center","right"]).optional(), action:actionSchema}).strict(),
 ] as const;
 export const accordionAnswerElementSchema=z.discriminatedUnion("type",answerElementSchemas);
@@ -173,6 +175,7 @@ export type SectionLayout = z.infer<typeof layoutSchema>;
 export type LayoutElement = z.infer<typeof layoutElementSchema>;
 
 export const blockSchema = z.object({
+  dimensions: imageDimensionsSchema.optional(),
   presentation:z.object({paddingX:z.number().int().min(0).max(160).optional(),paddingY:z.number().int().min(0).max(160).optional(),background:color.optional(),text:color.optional()}).strict().optional(),
   id,
   grid: layoutSchema.optional(),
@@ -295,6 +298,7 @@ export const contentSchema = z
     z.object({
       ...common,
       kind: z.literal("card_group"),
+      cardDimensions: cardDimensionsSchema.optional(),
       description: text,
       presentation: z.enum(["slides","ministries","team","beliefs","groups","teams","series"]).optional(),
       cardSize: z.enum(["small", "medium", "large"]).optional(),
