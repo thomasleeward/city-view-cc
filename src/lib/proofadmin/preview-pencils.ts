@@ -140,6 +140,7 @@ export function mountPreviewPencils(
   selectionHighlight.dataset.proofSelectionOutline = 'true';
   const selectionTab=document.createElement('span');selectionTab.setAttribute('aria-hidden','true');Object.assign(selectionTab.style,{position:'absolute',display:'none',padding:'2px 7px',font:'600 11px/16px system-ui',color:'#fff',background:'#2473bb',borderRadius:'4px 4px 0 0'});layer.append(selectionTab);
   const tint=document.createElement('div');tint.dataset.proofSpacingTint='true';Object.assign(tint.style,{position:'absolute',inset:'0',pointerEvents:'none'});layer.append(tint);
+  let parentElementPicker = false;
   let spacingEnabled=false,spacingProbe:{target:PreviewTarget;probe:SpacingProbe}|null=null,lastSpacingMetrics='';
   const clearSpacing=()=>{spacingProbe=null;tint.replaceChildren();};
   const px=(value:string)=>Math.max(0,Math.min(10000,Number.parseFloat(value)||0));
@@ -270,6 +271,13 @@ export function mountPreviewPencils(
     layer.append(button); insertControls.push(control);
   };
   const showElements = (button: HTMLButtonElement, request: Record<string, unknown>) => {
+    // The host can show the full-size chooser even when the canvas is scaled.
+    // Keep the local menu available for earlier versions of Proof Admin.
+    if (parentElementPicker && insert) {
+      closeMenu();
+      insert({ ...request, kind: 'element-picker' });
+      return;
+    }
     const menuTarget = validTarget({ sectionId: request.sectionId, rowId: request.rowId, columnId: request.columnId,...(request.accordion?{elementId:request.elementId,accordion:request.accordion}:{}) });
     const menuBounds = menuTarget ? boundsFor(menuTarget) : undefined;
     // The parent inspector must yield space to this chooser without clearing its selection.
@@ -426,6 +434,7 @@ export function mountPreviewPencils(
       if(spacingEnabled&&probe&&target&&coords?.rowId===probe.rowId&&coords.columnId===probe.columnId&&!coords.elementId){spacingProbe={target,probe};schedule();}return;
     }
     if (event.data.type !== 'proofadmin-preview-selection'  || !siteId || event.data.siteId !== siteId) return;
+    parentElementPicker = event.data.elementPicker === true;
     spacingEnabled=event.data.rowColumnSpacing===true;if(!spacingEnabled)clearSpacing();
     inlineEnabled=event.data.inlineEditing===true;
     textStylesEnabled=event.data.textSemanticStyles===true;
